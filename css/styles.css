@@ -232,6 +232,74 @@ button {
   background: #fef2f2;
 }
 
+/* Patrimônio */
+.tabela-wrap {
+  overflow-x: auto;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabela th {
+  text-align: left;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+  padding: 8px 6px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.tabela td {
+  padding: 10px 6px;
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: middle;
+}
+
+.tabela tr:last-child td {
+  border-bottom: none;
+}
+
+.tabela td:last-child,
+.tabela th:last-child {
+  text-align: right;
+}
+
+.campo-saldo {
+  width: 150px;
+  padding: 7px 9px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.texto-suave {
+  color: var(--cor-texto-suave);
+}
+
+.positivo {
+  color: #047857;
+}
+
+.negativo {
+  color: #b91c1c;
+}
+
+.indicador small.positivo {
+  color: #047857;
+}
+
+.indicador small.negativo {
+  color: #b91c1c;
+}
+
+.perigo {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
+}
+
 /* Celular: o menu vira uma faixa no topo */
 @media (max-width: 720px) {
   .app {

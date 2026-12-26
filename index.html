@@ -14,6 +14,7 @@
         <a href="#painel" class="nav-link" data-section="painel">Painel</a>
         <a href="#tarefas" class="nav-link" data-section="tarefas">Tarefas</a>
         <a href="#financas" class="nav-link" data-section="financas">Finanças</a>
+        <a href="#patrimonio" class="nav-link" data-section="patrimonio">Patrimônio</a>
         <a href="#habitos" class="nav-link" data-section="habitos">Hábitos</a>
       </nav>
     </aside>
@@ -83,6 +84,69 @@
         </div>
       </section>
 
+      <section id="patrimonio" class="section" hidden>
+        <h2>Patrimônio</h2>
+
+        <div class="cartao barra-mes">
+          <label for="pat-mes">Mês</label>
+          <input type="month" id="pat-mes">
+        </div>
+
+        <div class="resumo">
+          <div class="cartao indicador destaque">
+            <span>Patrimônio no mês</span>
+            <strong id="pat-total">R$ 0,00</strong>
+            <small id="pat-variacao"></small>
+          </div>
+          <div class="cartao indicador">
+            <span>Reserva de emergência</span>
+            <strong id="pat-reserva">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <h3>Saldo de cada ativo no mês</h3>
+          <p id="pat-vazio" class="em-breve" hidden>Nenhum ativo cadastrado ainda. Adicione um abaixo.</p>
+          <div class="tabela-wrap">
+            <table class="tabela">
+              <thead>
+                <tr><th>Ativo</th><th>Tipo</th><th>Saldo</th><th></th></tr>
+              </thead>
+              <tbody id="pat-corpo"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <h3>Novo ativo</h3>
+          <form id="pat-form" class="form-linha" novalidate>
+            <input id="pat-nome" type="text" placeholder="Nome (ex.: Tesouro Selic)" aria-label="Nome do ativo">
+            <select id="pat-tipo" aria-label="Tipo">
+              <option value="renda-variavel">Renda variável</option>
+              <option value="renda-fixa">Renda fixa</option>
+              <option value="reserva">Reserva de emergência</option>
+              <option value="previdencia">Previdência e FGTS</option>
+              <option value="outro">Outro</option>
+            </select>
+            <button type="submit" class="botao-principal">Adicionar</button>
+          </form>
+          <p id="pat-erro" class="erro" hidden></p>
+        </div>
+
+        <div class="cartao">
+          <h3>Evolução mês a mês</h3>
+          <p id="pat-historico-vazio" class="em-breve">Ainda não há saldos registrados.</p>
+          <div class="tabela-wrap">
+            <table class="tabela">
+              <thead>
+                <tr><th>Mês</th><th>Patrimônio</th><th>Variação</th></tr>
+              </thead>
+              <tbody id="pat-historico"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section id="habitos" class="section" hidden>
         <h2>Hábitos</h2>
         <div class="cartao">
@@ -94,5 +158,6 @@
 
   <script src="js/app.js"></script>
   <script src="js/financas.js"></script>
+  <script src="js/patrimonio.js"></script>
 </body>
 </html>
