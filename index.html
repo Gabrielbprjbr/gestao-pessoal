@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão Pessoal</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <h1 class="logo">Gestão Pessoal</h1>
+      <nav class="menu">
+        <a href="#painel" class="nav-link" data-section="painel">Painel</a>
+        <a href="#tarefas" class="nav-link" data-section="tarefas">Tarefas</a>
+        <a href="#financas" class="nav-link" data-section="financas">Finanças</a>
+        <a href="#habitos" class="nav-link" data-section="habitos">Hábitos</a>
+      </nav>
+    </aside>
+
+    <main class="conteudo">
+      <section id="painel" class="section">
+        <h2>Painel</h2>
+        <div class="cartao">
+          <p>Aqui vai aparecer um resumo do seu dia, quando os módulos estiverem prontos.</p>
+        </div>
+      </section>
+
+      <section id="tarefas" class="section" hidden>
+        <h2>Tarefas</h2>
+        <div class="cartao">
+          <p class="em-breve">Em construção. Próximo módulo a ser feito, se você confirmar.</p>
+        </div>
+      </section>
+
+      <section id="financas" class="section" hidden>
+        <h2>Finanças</h2>
+
+        <div class="cartao barra-mes">
+          <label for="fin-mes">Mês</label>
+          <input type="month" id="fin-mes">
+        </div>
+
+        <div class="resumo">
+          <div class="cartao indicador">
+            <span>Receitas</span>
+            <strong id="fin-receitas">R$ 0,00</strong>
+          </div>
+          <div class="cartao indicador">
+            <span>Despesas essenciais</span>
+            <strong id="fin-essenciais">R$ 0,00</strong>
+          </div>
+          <div class="cartao indicador">
+            <span>Despesas não essenciais</span>
+            <strong id="fin-nao-essenciais">R$ 0,00</strong>
+          </div>
+          <div class="cartao indicador destaque">
+            <span>Sobra do mês</span>
+            <strong id="fin-sobra">R$ 0,00</strong>
+            <small id="fin-percentual"></small>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <h3>Novo lançamento</h3>
+          <form id="fin-form" class="form-linha" novalidate>
+            <select id="fin-tipo" aria-label="Tipo">
+              <option value="receita">Receita</option>
+              <option value="essencial">Despesa essencial</option>
+              <option value="nao-essencial">Despesa não essencial</option>
+            </select>
+            <input id="fin-descricao" type="text" placeholder="Descrição (ex.: Salário)" aria-label="Descrição">
+            <input id="fin-valor" type="number" step="0.01" min="0" placeholder="Valor" aria-label="Valor">
+            <button type="submit" class="botao-principal">Adicionar</button>
+          </form>
+          <p id="fin-erro" class="erro" hidden></p>
+        </div>
+
+        <div class="cartao">
+          <h3>Lançamentos do mês</h3>
+          <p id="fin-vazio" class="em-breve">Nenhum lançamento neste mês ainda.</p>
+          <ul id="fin-lista" class="lista"></ul>
+        </div>
+      </section>
+
+      <section id="habitos" class="section" hidden>
+        <h2>Hábitos</h2>
+        <div class="cartao">
+          <p class="em-breve">Em construção. Aqui ficarão os hábitos do dia a dia e o registro de cada um.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/financas.js"></script>
+</body>
+</html>

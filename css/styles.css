@@ -1,0 +1,264 @@
+/* Estilo geral da aplicação de gestão pessoal */
+
+:root {
+  --cor-fundo: #f3f4f6;
+  --cor-menu: #1f2937;
+  --cor-menu-texto: #d1d5db;
+  --cor-destaque: #4f46e5;
+  --cor-cartao: #ffffff;
+  --cor-texto: #111827;
+  --cor-texto-suave: #6b7280;
+  --raio: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Garante que o atributo hidden esconda a seção, mesmo com display definido em outro lugar */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Menu lateral */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--cor-menu);
+  color: var(--cor-menu-texto);
+  padding: 24px 16px;
+}
+
+.logo {
+  font-size: 1.2rem;
+  color: #ffffff;
+  margin: 0 0 24px 8px;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-link {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--cor-menu-texto);
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  background: #374151;
+  color: #ffffff;
+}
+
+.nav-link.ativo {
+  background: var(--cor-destaque);
+  color: #ffffff;
+}
+
+/* Área principal */
+.conteudo {
+  flex: 1;
+  padding: 32px;
+  min-width: 0;
+}
+
+.section h2 {
+  margin: 0 0 16px 0;
+  font-size: 1.6rem;
+}
+
+.cartao {
+  background: var(--cor-cartao);
+  border-radius: var(--raio);
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.cartao p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.em-breve {
+  color: var(--cor-texto-suave);
+  font-style: italic;
+}
+
+/* Finanças */
+.cartao h3 {
+  margin: 0 0 12px 0;
+  font-size: 1.05rem;
+}
+
+.barra-mes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.barra-mes label {
+  font-weight: 600;
+}
+
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.indicador span {
+  display: block;
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+}
+
+.indicador strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 1.3rem;
+}
+
+.indicador small {
+  color: var(--cor-texto-suave);
+}
+
+.indicador.destaque {
+  border: 2px solid var(--cor-destaque);
+}
+
+.form-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.form-linha select,
+.form-linha input,
+.barra-mes input {
+  padding: 9px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: #ffffff;
+}
+
+.form-linha input[type="text"] {
+  flex: 1 1 200px;
+}
+
+.form-linha input[type="number"] {
+  flex: 0 1 140px;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.botao-principal {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--cor-destaque);
+  color: #ffffff;
+}
+
+.botao-principal:hover {
+  filter: brightness(1.08);
+}
+
+.erro {
+  margin: 10px 0 0 0;
+  color: #b91c1c;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lista li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.lista li:last-child {
+  border-bottom: none;
+}
+
+.lancamento-info small {
+  display: block;
+  color: var(--cor-texto-suave);
+  margin-top: 2px;
+}
+
+.lancamento-valor {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.excluir {
+  padding: 5px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #b91c1c;
+}
+
+.excluir:hover {
+  background: #fef2f2;
+}
+
+/* Celular: o menu vira uma faixa no topo */
+@media (max-width: 720px) {
+  .app {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 12px 16px;
+  }
+
+  .logo {
+    margin: 0 0 10px 0;
+    font-size: 1.05rem;
+  }
+
+  .menu {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .nav-link {
+    padding: 8px 10px;
+  }
+
+  .conteudo {
+    padding: 20px 16px;
+  }
+}
