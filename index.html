@@ -15,6 +15,7 @@
         <a href="#tarefas" class="nav-link" data-section="tarefas">Tarefas</a>
         <a href="#financas" class="nav-link" data-section="financas">Finanças</a>
         <a href="#patrimonio" class="nav-link" data-section="patrimonio">Patrimônio</a>
+        <a href="#simulador" class="nav-link" data-section="simulador">Simulador</a>
         <a href="#habitos" class="nav-link" data-section="habitos">Hábitos</a>
       </nav>
     </aside>
@@ -147,6 +148,65 @@
         </div>
       </section>
 
+      <section id="simulador" class="section" hidden>
+        <h2>Simulador de renda passiva</h2>
+
+        <div class="cartao premissas">
+          <h3>Premissas</h3>
+          <div class="campos">
+            <label class="campo">
+              <span>Patrimônio atual (R$)</span>
+              <input id="sim-patrimonio" type="number" step="0.01" min="0" placeholder="0,00">
+            </label>
+            <label class="campo">
+              <span>Aporte por mês (R$)</span>
+              <input id="sim-aporte" type="number" step="0.01" min="0">
+            </label>
+            <label class="campo">
+              <span>Rendimento por mês (%)</span>
+              <input id="sim-taxa" type="number" step="0.01" min="0">
+            </label>
+            <label class="campo">
+              <span>Renda passiva desejada (R$ por mês)</span>
+              <input id="sim-meta" type="number" step="0.01" min="0">
+            </label>
+          </div>
+          <p id="sim-erro" class="erro" hidden></p>
+          <p id="sim-origem" class="dica"></p>
+          <p class="dica">Como a conta funciona: todo mês entra o aporte e, depois, o patrimônio rende o percentual do mês. A renda passiva é o patrimônio vezes esse percentual. Exemplo: 1% de R$ 1.000.000,00 dá R$ 10.000,00 por mês.</p>
+        </div>
+
+        <div class="resumo">
+          <div class="cartao indicador">
+            <span>Renda passiva hoje</span>
+            <strong id="sim-renda-atual">R$ 0,00</strong>
+            <small>por mês, com o patrimônio atual</small>
+          </div>
+          <div class="cartao indicador">
+            <span>Patrimônio necessário</span>
+            <strong id="sim-necessario">R$ 0,00</strong>
+            <small>para a renda desejada</small>
+          </div>
+          <div class="cartao indicador destaque">
+            <span>Meta atingida em</span>
+            <strong id="sim-data">—</strong>
+            <small id="sim-prazo"></small>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <h3>Projeção</h3>
+          <div class="tabela-wrap">
+            <table class="tabela">
+              <thead>
+                <tr><th>Mês</th><th>Patrimônio</th><th>Renda passiva por mês</th></tr>
+              </thead>
+              <tbody id="sim-corpo"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section id="habitos" class="section" hidden>
         <h2>Hábitos</h2>
         <div class="cartao">
@@ -159,5 +219,6 @@
   <script src="js/app.js"></script>
   <script src="js/financas.js"></script>
   <script src="js/patrimonio.js"></script>
+  <script src="js/simulador.js"></script>
 </body>
 </html>

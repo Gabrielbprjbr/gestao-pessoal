@@ -300,6 +300,45 @@ button {
   color: #ffffff;
 }
 
+/* Simulador */
+.premissas {
+  margin-bottom: 16px;
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+}
+
+.campo input {
+  padding: 9px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: #ffffff;
+  color: var(--cor-texto);
+}
+
+.cartao .dica {
+  margin-top: 12px;
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+}
+
+.meta-atingida td {
+  font-weight: 600;
+  color: #047857;
+}
+
 /* Celular: o menu vira uma faixa no topo */
 @media (max-width: 720px) {
   .app {

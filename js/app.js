@@ -1,6 +1,6 @@
 // Navegação entre as seções: o endereço (#tarefas, #financas...) decide o que aparece na tela.
 
-const SECOES = ['painel', 'tarefas', 'financas', 'patrimonio', 'habitos'];
+const SECOES = ['painel', 'tarefas', 'financas', 'patrimonio', 'simulador', 'habitos'];
 const SECAO_INICIAL = 'painel';
 
 function mostrarSecao() {
