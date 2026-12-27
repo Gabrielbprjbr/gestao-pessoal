@@ -1,7 +1,8 @@
 // Módulo Finanças: orçamento mensal.
-// Cada mês guarda uma lista de lançamentos (receitas e despesas). A sobra é receita menos despesas.
-// Lançamento "repete todo mês" (ex.: salário) fica numa lista à parte e aparece em todo mês,
-// a partir do mês escolhido, até você parar. Bônus e lançamentos pontuais não repetem.
+// Cada lançamento tem data (dia que entra a receita ou sai a despesa) e pode ser marcado como efetivada.
+// O lançamento fica no mês da sua data. A sobra é receita menos despesas.
+// Lançamento "repete todo mês" (ex.: salário) fica numa lista à parte, cai no mesmo dia do mês
+// em todo mês a partir do mês escolhido, até você parar.
 // Os dados ficam no navegador (Supabase, com cópia neste navegador), na chave abaixo.
 
 (function () {
@@ -20,13 +21,14 @@
   const form = document.getElementById('fin-form');
   const campoTipo = document.getElementById('fin-tipo');
   const campoDescricao = document.getElementById('fin-descricao');
+  const campoData = document.getElementById('fin-data');
   const campoValor = document.getElementById('fin-valor');
   const campoRepetir = document.getElementById('fin-repetir');
   const mensagemErro = document.getElementById('fin-erro');
   const lista = document.getElementById('fin-lista');
   const avisoVazio = document.getElementById('fin-vazio');
 
-  // Formato guardado: { "2026-12": [ { id, tipo, descricao, valor }, ... ], ... }
+  // Formato guardado: { "2026-12": [ { id, tipo, descricao, valor, data, efetivada }, ... ], ... }
   function carregarDados() {
     try {
       return JSON.parse(Armazem.getItem(CHAVE)) || {};
@@ -39,7 +41,7 @@
     Armazem.setItem(CHAVE, JSON.stringify(dados));
   }
 
-  // Formato guardado: [ { id, tipo, descricao, valor, desde: "2026-12", ate: null | "2027-06" }, ... ]
+  // Formato guardado: [ { id, tipo, descricao, valor, dia, desde: "2026-12", ate: null | "2027-06", efetivadas: ["2026-12"] } ]
   function carregarRepetidos() {
     try {
       const lista = JSON.parse(Armazem.getItem(CHAVE_REPETIDOS));
@@ -59,19 +61,47 @@
     return `${hoje.getFullYear()}-${mm}`;
   }
 
+  function hojeISO() {
+    const hoje = new Date();
+    const dd = String(hoje.getDate()).padStart(2, '0');
+    return `${mesDeHoje()}-${dd}`;
+  }
+
   function mesAnterior(mes) {
     const [ano, mm] = mes.split('-').map(Number);
     const data = new Date(ano, mm - 2, 1);
     return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`;
   }
 
-  // Lançamentos do mês: os pontuais do mês e os repetidos que valem para ele
+  // "2026-12-05" -> "05/12"
+  function formatarData(iso) {
+    const [, mes, dia] = iso.split('-');
+    return `${dia}/${mes}`;
+  }
+
+  // Lançamentos do mês, em ordem de data. Os pontuais do mês e os repetidos que valem para ele.
   function lancamentosDoMes(mes) {
-    const pontuais = (carregarDados()[mes] || []).map((l) => ({ ...l, repetido: false }));
+    const pontuais = (carregarDados()[mes] || []).map((l) => ({
+      ...l,
+      repetido: false,
+      efetivada: !!l.efetivada,
+    }));
+
     const repetidos = carregarRepetidos()
       .filter((r) => r.desde <= mes && (!r.ate || r.ate >= mes))
-      .map((r) => ({ id: r.id, tipo: r.tipo, descricao: r.descricao, valor: r.valor, repetido: true }));
-    return [...pontuais, ...repetidos];
+      .map((r) => ({
+        id: r.id,
+        tipo: r.tipo,
+        descricao: r.descricao,
+        valor: r.valor,
+        repetido: true,
+        data: `${mes}-${String(r.dia || 1).padStart(2, '0')}`,
+        efetivada: (r.efetivadas || []).includes(mes),
+      }));
+
+    return [...pontuais, ...repetidos].sort((a, b) =>
+      (a.data || `${mes}-99`).localeCompare(b.data || `${mes}-99`)
+    );
   }
 
   // Soma em centavos para evitar erros de arredondamento
@@ -89,15 +119,25 @@
     info.className = 'lancamento-info';
     const descricao = document.createElement('strong');
     descricao.textContent = lancamento.descricao;
-    const tipo = document.createElement('small');
-    tipo.textContent = lancamento.repetido
-      ? `${NOMES_TIPO[lancamento.tipo]} · repete todo mês`
-      : NOMES_TIPO[lancamento.tipo];
-    info.append(descricao, tipo);
+    const detalhe = document.createElement('small');
+    const partes = [lancamento.data ? formatarData(lancamento.data) : 'sem data', NOMES_TIPO[lancamento.tipo]];
+    if (lancamento.repetido) partes.push('repete todo mês');
+    detalhe.textContent = partes.join(' · ');
+    info.append(descricao, detalhe);
 
     const valor = document.createElement('span');
     valor.className = 'lancamento-valor';
     valor.textContent = formatarReal.format(lancamento.valor);
+
+    const rotuloEfetivada = document.createElement('label');
+    rotuloEfetivada.className = 'marcador';
+    const caixaEfetivada = document.createElement('input');
+    caixaEfetivada.type = 'checkbox';
+    caixaEfetivada.checked = lancamento.efetivada;
+    caixaEfetivada.dataset.acao = 'efetivar';
+    caixaEfetivada.dataset.id = lancamento.id;
+    caixaEfetivada.dataset.repetido = lancamento.repetido ? 'sim' : 'nao';
+    rotuloEfetivada.append(caixaEfetivada, ' Efetivada');
 
     const botaoExcluir = document.createElement('button');
     botaoExcluir.type = 'button';
@@ -106,7 +146,7 @@
     botaoExcluir.dataset.id = lancamento.id;
     botaoExcluir.dataset.repetido = lancamento.repetido ? 'sim' : 'nao';
 
-    item.append(info, valor, botaoExcluir);
+    item.append(info, valor, rotuloEfetivada, botaoExcluir);
     return item;
   }
 
@@ -150,6 +190,7 @@
 
     const descricao = campoDescricao.value.trim();
     const valor = Formato.lerCampo(campoValor.value);
+    const data = campoData.value;
 
     if (!descricao) {
       mostrarErro('Escreva uma descrição para o lançamento.');
@@ -159,23 +200,40 @@
       mostrarErro('Informe um valor maior que zero.');
       return;
     }
+    if (!data) {
+      mostrarErro('Escolha a data do lançamento.');
+      return;
+    }
 
-    const mes = campoMes.value;
-    const novo = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      tipo: campoTipo.value,
-      descricao,
-      valor: Math.round(valor * 100) / 100,
-    };
+    // O lançamento vai para o mês da sua data
+    const mes = data.slice(0, 7);
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const valorArredondado = Math.round(valor * 100) / 100;
 
     if (campoRepetir.checked) {
       const repetidos = carregarRepetidos();
-      repetidos.push({ ...novo, desde: mes, ate: null });
+      repetidos.push({
+        id,
+        tipo: campoTipo.value,
+        descricao,
+        valor: valorArredondado,
+        dia: Number(data.slice(8, 10)),
+        desde: mes,
+        ate: null,
+        efetivadas: [],
+      });
       salvarRepetidos(repetidos);
     } else {
       const dados = carregarDados();
       dados[mes] = dados[mes] || [];
-      dados[mes].push(novo);
+      dados[mes].push({
+        id,
+        tipo: campoTipo.value,
+        descricao,
+        valor: valorArredondado,
+        data,
+        efetivada: false,
+      });
       salvarDados(dados);
     }
 
@@ -183,12 +241,41 @@
     campoDescricao.value = '';
     campoValor.value = '';
     campoRepetir.checked = false;
+    campoMes.value = mes;
+    campoData.value = data;
     campoDescricao.focus();
     atualizarTela();
   });
 
+  // Marcar ou desmarcar como efetivada. Repetido: vale só para o mês que está na tela.
+  lista.addEventListener('change', (evento) => {
+    const caixa = evento.target;
+    if (caixa.dataset.acao !== 'efetivar') return;
+
+    const mes = campoMes.value;
+
+    if (caixa.dataset.repetido === 'sim') {
+      const repetidos = carregarRepetidos();
+      const r = repetidos.find((x) => x.id === caixa.dataset.id);
+      if (r) {
+        const meses = (r.efetivadas || []).filter((m) => m !== mes);
+        if (caixa.checked) meses.push(mes);
+        r.efetivadas = meses;
+      }
+      salvarRepetidos(repetidos);
+    } else {
+      const dados = carregarDados();
+      (dados[mes] || []).forEach((l) => {
+        if (l.id === caixa.dataset.id) l.efetivada = caixa.checked;
+      });
+      salvarDados(dados);
+    }
+
+    atualizarTela();
+  });
+
   // Exclusão direta, sem caixa de confirmação.
-  // Repetido: para a partir do mês atual (o lançamento some daqui em diante, mas os meses anteriores ficam).
+  // Repetido: para a partir do mês atual (meses anteriores ficam como estavam).
   lista.addEventListener('click', (evento) => {
     const botao = evento.target.closest('.excluir');
     if (!botao) return;
@@ -216,10 +303,12 @@
 
   campoMes.addEventListener('change', () => {
     if (!campoMes.value) campoMes.value = mesDeHoje();
+    if (!campoData.value.startsWith(campoMes.value)) campoData.value = `${campoMes.value}-01`;
     limparErro();
     atualizarTela();
   });
 
   campoMes.value = mesDeHoje();
+  campoData.value = hojeISO();
   atualizarTela();
 })();
