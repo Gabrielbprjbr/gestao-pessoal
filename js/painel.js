@@ -59,9 +59,15 @@
     if (classe !== undefined) elemento.className = classe;
   }
 
-  // Finanças: sobra do mês atual (receitas menos despesas essenciais, não essenciais e investimentos)
-  function sobraDoMes() {
-    const mes = mesDeHoje();
+  // Mês seguinte ao atual, no formato "AAAA-MM"
+  function proximoMes() {
+    const hoje = new Date();
+    const data = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 1);
+    return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  // Finanças: sobra de um mês (receitas menos despesas essenciais, não essenciais e investimentos)
+  function sobraDoMes(mes) {
     const pontuais = ler(CHAVES.financas, {})[mes] || [];
     const repetidos = ler(CHAVES.financasRepetidos, []).filter(
       (r) => r.desde <= mes && (!r.ate || r.ate >= mes)
@@ -153,8 +159,15 @@
       year: 'numeric',
     })}.`;
 
-    // Linha 1: dinheiro
-    const fin = sobraDoMes();
+    // Linha 1: dinheiro (sobra do mês seguinte, que é o que está sendo planejado)
+    const mesSobra = proximoMes();
+    const [anoSobra, mmSobra] = mesSobra.split('-').map(Number);
+    const nomeMesSobra = new Date(anoSobra, mmSobra - 1, 1).toLocaleDateString('pt-BR', {
+      month: 'long',
+      year: 'numeric',
+    });
+    definir('pai-sobra-titulo', `Sobra de ${nomeMesSobra} (Finanças)`);
+    const fin = sobraDoMes(mesSobra);
     definir('pai-sobra', formatarReal.format(fin.sobra));
     if (fin.receitas > 0) {
       const percentual = ((fin.sobra / fin.receitas) * 100).toFixed(1).replace('.', ',');
