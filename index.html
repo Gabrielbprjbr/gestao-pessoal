@@ -192,13 +192,18 @@
 
         <div class="resumo">
           <div class="cartao indicador destaque">
-            <span>Patrimônio no mês</span>
+            <span>Patrimônio líquido no mês</span>
             <strong id="pat-total">R$ 0,00</strong>
             <small id="pat-variacao"></small>
           </div>
           <div class="cartao indicador">
             <span>Reserva de emergência</span>
             <strong id="pat-reserva">R$ 0,00</strong>
+          </div>
+          <div class="cartao indicador">
+            <span>Ativos não líquidos</span>
+            <strong id="pat-naoliquido">R$ 0,00</strong>
+            <small>Previdência e FGTS, fora do patrimônio líquido</small>
           </div>
         </div>
 
@@ -223,7 +228,8 @@
               <option value="renda-variavel">Renda variável</option>
               <option value="renda-fixa">Renda fixa</option>
               <option value="reserva">Reserva de emergência</option>
-              <option value="previdencia">Previdência e FGTS</option>
+              <option value="previdencia">Previdência (não líquido)</option>
+              <option value="fgts">FGTS (não líquido)</option>
               <option value="outro">Outro</option>
             </select>
             <button type="submit" class="botao-principal">Adicionar</button>

@@ -79,7 +79,9 @@
     if (meses.length === 0) return { valor: 0, mes: null };
 
     const ultimo = meses[meses.length - 1];
-    const soma = ativos.reduce((acumulado, a) => acumulado + centavos((saldos[ultimo] || {})[a.id] || 0), 0);
+    // Só os ativos líquidos entram no patrimônio (previdência e FGTS ficam de fora)
+    const liquidos = ativos.filter((a) => !['previdencia', 'fgts'].includes(a.tipo));
+    const soma = liquidos.reduce((acumulado, a) => acumulado + centavos((saldos[ultimo] || {})[a.id] || 0), 0);
     return { valor: soma / 100, mes: ultimo };
   }
 

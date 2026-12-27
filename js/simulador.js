@@ -70,7 +70,8 @@
       if (meses.length === 0) return { valor: 0, mes: null };
 
       const ultimo = meses[meses.length - 1];
-      const centavos = ativos.reduce(
+      // Só os ativos líquidos entram na renda passiva (previdência e FGTS ficam de fora)
+      const centavos = ativos.filter((a) => !['previdencia', 'fgts'].includes(a.tipo)).reduce(
         (soma, a) => soma + Math.round(((saldos[ultimo] || {})[a.id] || 0) * 100),
         0
       );

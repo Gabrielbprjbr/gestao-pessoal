@@ -9,25 +9,60 @@
     'renda-variavel': 'Renda variável',
     'renda-fixa': 'Renda fixa',
     reserva: 'Reserva de emergência',
-    previdencia: 'Previdência e FGTS',
+    previdencia: 'Previdência',
+    fgts: 'FGTS',
     outro: 'Outro',
   };
 
-  // Ativos que aparecem na planilha de referência. Podem ser removidos depois.
+  // Tipos que não são líquidos: ficam fora do patrimônio líquido, num total próprio
+  const TIPOS_NAO_LIQUIDOS = ['previdencia', 'fgts'];
+  function ativoLiquido(a) {
+    return !TIPOS_NAO_LIQUIDOS.includes(a.tipo);
+  }
+  function ativoNaoLiquido(a) {
+    return TIPOS_NAO_LIQUIDOS.includes(a.tipo);
+  }
+
+  // Ativos da lista inicial. Podem ser removidos depois.
   const ATIVOS_INICIAIS = [
     { nome: 'Ações', tipo: 'renda-variavel' },
     { nome: 'Renda fixa', tipo: 'renda-fixa' },
     { nome: 'Caixa de emergência', tipo: 'reserva' },
-    { nome: 'FGTS', tipo: 'previdencia' },
-  ];
-
-  // Ativos acrescentados depois. Contas que já existiam ganham estes ativos uma única vez
-  // (a marca em "migracoes" evita que voltem depois de removidos).
-  const ATIVOS_NOVOS = [
+    { nome: 'FGTS', tipo: 'fgts' },
+    { nome: 'Previdência', tipo: 'previdencia' },
     { nome: 'Caixa de oportunidades', tipo: 'outro' },
     { nome: 'Criptomoedas', tipo: 'outro' },
   ];
-  const MIGRACAO_ATIVOS_NOVOS = 'ativos-oportunidades-cripto';
+
+  // Mudanças feitas depois da primeira versão. Cada uma roda uma única vez por conta
+  // (a marca em "migracoes" evita repetir, mesmo que o ativo seja removido depois).
+  function acrescentarAtivos(dados, lista) {
+    lista.forEach((a) => {
+      if (!dados.ativos.some((x) => x.nome === a.nome)) {
+        dados.ativos.push({ id: novoId(), nome: a.nome, tipo: a.tipo });
+      }
+    });
+  }
+
+  const MIGRACOES = [
+    {
+      id: 'ativos-oportunidades-cripto',
+      aplicar: (dados) =>
+        acrescentarAtivos(dados, [
+          { nome: 'Caixa de oportunidades', tipo: 'outro' },
+          { nome: 'Criptomoedas', tipo: 'outro' },
+        ]),
+    },
+    {
+      id: 'liquidez-previdencia-fgts',
+      aplicar: (dados) => {
+        dados.ativos.forEach((a) => {
+          if (a.nome === 'FGTS') a.tipo = 'fgts';
+        });
+        acrescentarAtivos(dados, [{ nome: 'Previdência', tipo: 'previdencia' }]);
+      },
+    },
+  ];
 
   const formatarReal = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const formatarVariacaoReal = new Intl.NumberFormat('pt-BR', {
@@ -68,36 +103,34 @@
   function carregarDados() {
     const bruto = Armazem.getItem(CHAVE);
 
-    // Primeira vez: cria os ativos da planilha de referência
+    // Primeira vez: cria a lista inicial e marca todas as mudanças como já feitas
     if (bruto === null) {
-      const dados = {
-        ativos: [...ATIVOS_INICIAIS, ...ATIVOS_NOVOS].map((a) => ({ id: novoId(), nome: a.nome, tipo: a.tipo })),
-        saldos: {},
-        migracoes: [MIGRACAO_ATIVOS_NOVOS],
-      };
+      const dados = { ativos: [], saldos: {}, migracoes: MIGRACOES.map((m) => m.id) };
+      acrescentarAtivos(dados, ATIVOS_INICIAIS);
       salvarDados(dados);
       return dados;
     }
 
     try {
       const dados = JSON.parse(bruto) || {};
-      const ativos = Array.isArray(dados.ativos) ? dados.ativos : [];
-      const migracoes = Array.isArray(dados.migracoes) ? dados.migracoes : [];
-      const resultado = { ativos: ativos, saldos: dados.saldos || {}, migracoes: migracoes };
+      const resultado = {
+        ativos: Array.isArray(dados.ativos) ? dados.ativos : [],
+        saldos: dados.saldos || {},
+        migracoes: Array.isArray(dados.migracoes) ? dados.migracoes : [],
+      };
 
-      if (!migracoes.includes(MIGRACAO_ATIVOS_NOVOS)) {
-        ATIVOS_NOVOS.forEach((a) => {
-          if (!ativos.some((x) => x.nome === a.nome)) {
-            ativos.push({ id: novoId(), nome: a.nome, tipo: a.tipo });
-          }
-        });
-        resultado.migracoes = [...migracoes, MIGRACAO_ATIVOS_NOVOS];
-        salvarDados(resultado);
-      }
+      let mudou = false;
+      MIGRACOES.forEach((m) => {
+        if (resultado.migracoes.includes(m.id)) return;
+        m.aplicar(resultado);
+        resultado.migracoes.push(m.id);
+        mudou = true;
+      });
+      if (mudou) salvarDados(resultado);
 
       return resultado;
     } catch (erro) {
-      return { ativos: [], saldos: {} };
+      return { ativos: [], saldos: {}, migracoes: [] };
     }
   }
 
@@ -117,11 +150,12 @@
     return Math.round(valor * 100) / 100;
   }
 
-  // Soma os saldos do mês dos ativos cadastrados (opcionalmente só de um tipo)
-  function totalDoMes(dados, mes, tipo) {
+  // Soma os saldos do mês. Por padrão só conta os ativos líquidos (patrimônio líquido).
+  function totalDoMes(dados, mes, filtro) {
+    const considerar = filtro || ativoLiquido;
     const saldos = dados.saldos[mes] || {};
     const soma = dados.ativos
-      .filter((a) => !tipo || a.tipo === tipo)
+      .filter(considerar)
       .reduce((acumulado, a) => acumulado + Math.round((saldos[a.id] || 0) * 100), 0);
     return soma / 100;
   }
@@ -202,7 +236,12 @@
     // Indicadores do topo
     const total = totalDoMes(dados, mes);
     document.getElementById('pat-total').textContent = formatarReal.format(total);
-    document.getElementById('pat-reserva').textContent = formatarReal.format(totalDoMes(dados, mes, 'reserva'));
+    document.getElementById('pat-reserva').textContent = formatarReal.format(
+      totalDoMes(dados, mes, (a) => a.tipo === 'reserva')
+    );
+    document.getElementById('pat-naoliquido').textContent = formatarReal.format(
+      totalDoMes(dados, mes, ativoNaoLiquido)
+    );
 
     const anterior = mesAnteriorComRegistro(meses, mes);
     let variacao;
