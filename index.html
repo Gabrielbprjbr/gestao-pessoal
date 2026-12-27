@@ -16,6 +16,7 @@
         <a href="#financas" class="nav-link" data-section="financas">Finanças</a>
         <a href="#patrimonio" class="nav-link" data-section="patrimonio">Patrimônio</a>
         <a href="#simulador" class="nav-link" data-section="simulador">Simulador</a>
+        <a href="#metas" class="nav-link" data-section="metas">Metas</a>
         <a href="#habitos" class="nav-link" data-section="habitos">Hábitos</a>
       </nav>
     </aside>
@@ -23,15 +24,90 @@
     <main class="conteudo">
       <section id="painel" class="section">
         <h2>Painel</h2>
-        <div class="cartao">
-          <p>Aqui vai aparecer um resumo do seu dia, quando os módulos estiverem prontos.</p>
+        <p id="pai-data" class="texto-suave"></p>
+
+        <div class="resumo">
+          <div class="cartao indicador destaque">
+            <span>Sobra do mês (Finanças)</span>
+            <strong id="pai-sobra">R$ 0,00</strong>
+            <small id="pai-sobra-detalhe"></small>
+          </div>
+          <div class="cartao indicador">
+            <span>Patrimônio</span>
+            <strong id="pai-patrimonio">R$ 0,00</strong>
+            <small id="pai-patrimonio-detalhe"></small>
+          </div>
+          <div class="cartao indicador">
+            <span>Renda passiva estimada</span>
+            <strong id="pai-renda">R$ 0,00</strong>
+            <small id="pai-renda-detalhe"></small>
+          </div>
+        </div>
+
+        <div class="resumo">
+          <div class="cartao indicador">
+            <span>Tarefas pendentes</span>
+            <strong id="pai-tarefas">0</strong>
+            <small id="pai-tarefas-detalhe"></small>
+          </div>
+          <div class="cartao indicador">
+            <span>Hábitos de hoje</span>
+            <strong id="pai-habitos">0 de 0</strong>
+            <small id="pai-habitos-detalhe"></small>
+          </div>
+          <div class="cartao indicador">
+            <span>Metas de vida</span>
+            <strong id="pai-metas">0 de 0</strong>
+            <small id="pai-metas-detalhe"></small>
+          </div>
+        </div>
+
+        <div class="resumo">
+          <div class="cartao">
+            <h3>Próximas tarefas</h3>
+            <p id="pai-proximas-vazio" class="em-breve" hidden>Nenhuma tarefa pendente.</p>
+            <ul id="pai-proximas" class="lista"></ul>
+          </div>
+          <div class="cartao">
+            <h3>Hábitos de hoje</h3>
+            <p id="pai-habitos-vazio" class="em-breve" hidden>Nenhum hábito cadastrado.</p>
+            <ul id="pai-habitos-lista" class="lista"></ul>
+          </div>
         </div>
       </section>
 
       <section id="tarefas" class="section" hidden>
         <h2>Tarefas</h2>
+
+        <div class="resumo">
+          <div class="cartao indicador destaque">
+            <span>Pendentes</span>
+            <strong id="tar-pendentes">0</strong>
+          </div>
+          <div class="cartao indicador">
+            <span>Atrasadas</span>
+            <strong id="tar-atrasadas">0</strong>
+          </div>
+          <div class="cartao indicador">
+            <span>Concluídas</span>
+            <strong id="tar-concluidas">0</strong>
+          </div>
+        </div>
+
         <div class="cartao">
-          <p class="em-breve">Em construção. Próximo módulo a ser feito, se você confirmar.</p>
+          <h3>Nova tarefa</h3>
+          <form id="tar-form" class="form-linha" novalidate>
+            <input id="tar-descricao" type="text" placeholder="O que precisa ser feito" aria-label="Descrição da tarefa">
+            <input id="tar-prazo" type="date" aria-label="Prazo (opcional)">
+            <button type="submit" class="botao-principal">Adicionar</button>
+          </form>
+          <p id="tar-erro" class="erro" hidden></p>
+        </div>
+
+        <div class="cartao">
+          <h3>Lista</h3>
+          <p id="tar-vazio" class="em-breve">Nenhuma tarefa ainda. Adicione uma acima.</p>
+          <ul id="tar-lista" class="lista"></ul>
         </div>
       </section>
 
@@ -207,10 +283,78 @@
         </div>
       </section>
 
+      <section id="metas" class="section" hidden>
+        <h2>Metas de vida</h2>
+
+        <div class="resumo">
+          <div class="cartao indicador destaque">
+            <span>Aos 35 anos</span>
+            <strong id="met-35">0 de 0</strong>
+            <small>metas feitas</small>
+          </div>
+          <div class="cartao indicador">
+            <span>Aos 40 anos</span>
+            <strong id="met-40">0 de 0</strong>
+            <small>metas feitas</small>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <h3>Nova meta</h3>
+          <form id="met-form" class="form-linha" novalidate>
+            <select id="met-idade" aria-label="Idade">
+              <option value="35">Aos 35 anos</option>
+              <option value="40">Aos 40 anos</option>
+            </select>
+            <select id="met-categoria" aria-label="Categoria">
+              <option value="ter">Ter (financeiro)</option>
+              <option value="ser">Ser (profissional)</option>
+              <option value="poder">Poder (saúde)</option>
+              <option value="livros">Livros</option>
+              <option value="cursos">Cursos</option>
+            </select>
+            <input id="met-texto" type="text" placeholder="Ex.: Reserva de 12 meses de despesas" aria-label="Texto da meta">
+            <button type="submit" class="botao-principal">Adicionar</button>
+          </form>
+          <p id="met-erro" class="erro" hidden></p>
+        </div>
+
+        <div id="met-conteudo"></div>
+      </section>
+
       <section id="habitos" class="section" hidden>
         <h2>Hábitos</h2>
+
+        <div class="cartao barra-mes">
+          <label for="hab-dia">Dia</label>
+          <input type="date" id="hab-dia">
+        </div>
+
+        <div class="resumo">
+          <div class="cartao indicador destaque">
+            <span>Feitos neste dia</span>
+            <strong id="hab-feitos">0 de 0</strong>
+          </div>
+          <div class="cartao indicador">
+            <span>Maior sequência até este dia</span>
+            <strong id="hab-maior">0 dias</strong>
+          </div>
+        </div>
+
         <div class="cartao">
-          <p class="em-breve">Em construção. Aqui ficarão os hábitos do dia a dia e o registro de cada um.</p>
+          <h3>Novo hábito</h3>
+          <form id="hab-form" class="form-linha" novalidate>
+            <input id="hab-nome" type="text" placeholder="Ex.: Meditar 10 minutos" aria-label="Nome do hábito">
+            <button type="submit" class="botao-principal">Adicionar</button>
+          </form>
+          <p id="hab-erro" class="erro" hidden></p>
+        </div>
+
+        <div class="cartao">
+          <h3>Hábitos</h3>
+          <p id="hab-vazio" class="em-breve">Nenhum hábito ainda. Adicione um acima.</p>
+          <ul id="hab-lista" class="lista"></ul>
+          <p class="dica">Os quadradinhos mostram os 7 dias até o dia escolhido. Verde é feito.</p>
         </div>
       </section>
     </main>
@@ -220,5 +364,9 @@
   <script src="js/financas.js"></script>
   <script src="js/patrimonio.js"></script>
   <script src="js/simulador.js"></script>
+  <script src="js/tarefas.js"></script>
+  <script src="js/habitos.js"></script>
+  <script src="js/metas.js"></script>
+  <script src="js/painel.js"></script>
 </body>
 </html>
