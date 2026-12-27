@@ -1,6 +1,6 @@
 // Módulo Finanças: orçamento mensal.
 // Cada mês guarda uma lista de lançamentos (receitas e despesas). A sobra é receita menos despesas.
-// Os dados ficam no navegador (localStorage), na chave abaixo.
+// Os dados ficam no navegador (Supabase, com cópia neste navegador), na chave abaixo.
 
 (function () {
   const CHAVE = 'gestao-pessoal:financas:v1';
@@ -25,14 +25,14 @@
   // Formato guardado: { "2026-12": [ { id, tipo, descricao, valor }, ... ], ... }
   function carregarDados() {
     try {
-      return JSON.parse(localStorage.getItem(CHAVE)) || {};
+      return JSON.parse(Armazem.getItem(CHAVE)) || {};
     } catch (erro) {
       return {};
     }
   }
 
   function salvarDados(dados) {
-    localStorage.setItem(CHAVE, JSON.stringify(dados));
+    Armazem.setItem(CHAVE, JSON.stringify(dados));
   }
 
   function mesDeHoje() {

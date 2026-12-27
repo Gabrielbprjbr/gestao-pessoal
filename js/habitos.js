@@ -1,5 +1,5 @@
 // Módulo Hábitos: hábitos do dia a dia, marcados dia a dia, com a sequência de dias seguidos.
-// Os dados ficam no navegador (localStorage), na chave abaixo.
+// Os dados ficam no navegador (Supabase, com cópia neste navegador), na chave abaixo.
 
 (function () {
   const CHAVE = 'gestao-pessoal:habitos:v1';
@@ -24,7 +24,7 @@
 
   function carregar() {
     try {
-      const dados = JSON.parse(localStorage.getItem(CHAVE)) || {};
+      const dados = JSON.parse(Armazem.getItem(CHAVE)) || {};
       return {
         lista: Array.isArray(dados.lista) ? dados.lista : [],
         registros: dados.registros && typeof dados.registros === 'object' ? dados.registros : {},
@@ -35,7 +35,7 @@
   }
 
   function salvar(dados) {
-    localStorage.setItem(CHAVE, JSON.stringify(dados));
+    Armazem.setItem(CHAVE, JSON.stringify(dados));
   }
 
   function hojeISO() {

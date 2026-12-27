@@ -1,6 +1,6 @@
 // Módulo Patrimônio: saldo de cada ativo em cada mês, o total do patrimônio e a evolução.
 // Os ativos ficam numa lista. O saldo de cada um é registrado por mês.
-// Os dados ficam no navegador (localStorage), na chave abaixo.
+// Os dados ficam no navegador (Supabase, com cópia neste navegador), na chave abaixo.
 
 (function () {
   const CHAVE = 'gestao-pessoal:patrimonio:v1';
@@ -54,11 +54,11 @@
   }
 
   function salvarDados(dados) {
-    localStorage.setItem(CHAVE, JSON.stringify(dados));
+    Armazem.setItem(CHAVE, JSON.stringify(dados));
   }
 
   function carregarDados() {
-    const bruto = localStorage.getItem(CHAVE);
+    const bruto = Armazem.getItem(CHAVE);
 
     // Primeira vez: cria os ativos da planilha de referência
     if (bruto === null) {

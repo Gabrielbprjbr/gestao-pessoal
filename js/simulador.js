@@ -1,7 +1,7 @@
 // Simulador de renda passiva: quanto o patrimônio rende por mês e quando a meta é atingida.
 // Conta igual à da planilha de referência: todo mês entra o aporte e, depois, o patrimônio
 // rende a taxa do mês. Renda passiva por mês = patrimônio × taxa (1% de R$ 1.000.000 = R$ 10.000).
-// As premissas ficam no navegador (localStorage). O patrimônio inicial vem do módulo Patrimônio.
+// As premissas ficam no navegador (Supabase, com cópia neste navegador). O patrimônio inicial vem do módulo Patrimônio.
 
 (function () {
   const CHAVE_PREMISSAS = 'gestao-pessoal:simulador:v1';
@@ -61,7 +61,7 @@
   // Patrimônio do último mês com saldos no módulo Patrimônio (zero se não houver)
   function ultimoPatrimonio() {
     try {
-      const dados = JSON.parse(localStorage.getItem(CHAVE_PATRIMONIO)) || {};
+      const dados = JSON.parse(Armazem.getItem(CHAVE_PATRIMONIO)) || {};
       const ativos = Array.isArray(dados.ativos) ? dados.ativos : [];
       const saldos = dados.saldos || {};
       const meses = Object.keys(saldos)
@@ -83,7 +83,7 @@
   function carregarPremissas() {
     let salvo = {};
     try {
-      salvo = JSON.parse(localStorage.getItem(CHAVE_PREMISSAS)) || {};
+      salvo = JSON.parse(Armazem.getItem(CHAVE_PREMISSAS)) || {};
     } catch (erro) {
       salvo = {};
     }
@@ -93,7 +93,7 @@
   }
 
   function salvarPremissas(premissas) {
-    localStorage.setItem(CHAVE_PREMISSAS, JSON.stringify(premissas));
+    Armazem.setItem(CHAVE_PREMISSAS, JSON.stringify(premissas));
   }
 
   // Patrimônio inicial: o do módulo Patrimônio, a menos que tenha sido digitado outro valor

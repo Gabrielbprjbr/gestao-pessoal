@@ -18,7 +18,7 @@
   // Lê um valor salvo. Se não houver, ou estiver quebrado, devolve o padrão
   function ler(chave, padrao) {
     try {
-      const valor = JSON.parse(localStorage.getItem(chave));
+      const valor = JSON.parse(Armazem.getItem(chave));
       return valor === null || valor === undefined ? padrao : valor;
     } catch (erro) {
       return padrao;
@@ -117,7 +117,7 @@
 
   // Metas: null se a tela Metas ainda não foi aberta (os itens só são criados nela)
   function resumoMetas() {
-    if (localStorage.getItem(CHAVES.metas) === null) return null;
+    if (Armazem.getItem(CHAVES.metas) === null) return null;
     const itens = ler(CHAVES.metas, {}).itens;
     const lista = Array.isArray(itens) ? itens : [];
     return { total: lista.length, feitas: lista.filter((i) => i.feita).length };

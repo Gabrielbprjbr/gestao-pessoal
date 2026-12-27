@@ -7,7 +7,22 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <div class="app">
+  <div id="entrar" class="entrar">
+    <div class="entrar-caixa">
+      <h1>Gestão Pessoal</h1>
+      <p id="entrar-carregando" class="dica" hidden>Carregando seus dados...</p>
+      <form id="entrar-form" novalidate>
+        <label>E-mail
+          <input type="email" id="entrar-email" autocomplete="email" placeholder="voce@exemplo.com">
+        </label>
+        <button type="submit">Enviar link de acesso</button>
+        <p id="entrar-erro" class="erro" hidden></p>
+        <p id="entrar-ok" class="dica" hidden>Link enviado. Abra o e-mail e clique no link para entrar.</p>
+      </form>
+    </div>
+  </div>
+
+  <div id="app" class="app" hidden>
     <aside class="sidebar">
       <h1 class="logo">Gestão Pessoal</h1>
       <nav class="menu">
@@ -19,6 +34,7 @@
         <a href="#metas" class="nav-link" data-section="metas">Metas</a>
         <a href="#habitos" class="nav-link" data-section="habitos">Hábitos</a>
       </nav>
+      <button type="button" id="sair" class="sair" hidden>Sair</button>
     </aside>
 
     <main class="conteudo">
@@ -360,13 +376,10 @@
     </main>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/armazem.js"></script>
   <script src="js/app.js"></script>
-  <script src="js/financas.js"></script>
-  <script src="js/patrimonio.js"></script>
-  <script src="js/simulador.js"></script>
-  <script src="js/tarefas.js"></script>
-  <script src="js/habitos.js"></script>
-  <script src="js/metas.js"></script>
-  <script src="js/painel.js"></script>
+  <script src="js/entrar.js"></script>
 </body>
 </html>

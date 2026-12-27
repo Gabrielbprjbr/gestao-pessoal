@@ -1,6 +1,6 @@
 // Módulo Metas: o que você quer ter, ser, poder, ler e estudar aos 35 e aos 40 anos.
 // Começa com os itens da planilha de referência. Dá para marcar, incluir e remover.
-// Os dados ficam no navegador (localStorage), na chave abaixo.
+// Os dados ficam no navegador (Supabase, com cópia neste navegador), na chave abaixo.
 
 (function () {
   const CHAVE = 'gestao-pessoal:metas:v1';
@@ -60,11 +60,11 @@
   }
 
   function salvar(dados) {
-    localStorage.setItem(CHAVE, JSON.stringify(dados));
+    Armazem.setItem(CHAVE, JSON.stringify(dados));
   }
 
   function carregar() {
-    const bruto = localStorage.getItem(CHAVE);
+    const bruto = Armazem.getItem(CHAVE);
 
     // Primeira vez: cria os itens da planilha de referência
     if (bruto === null) {

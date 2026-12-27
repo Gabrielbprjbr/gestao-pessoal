@@ -1,5 +1,5 @@
 // Módulo Tarefas: a lista do que precisa ser feito, com prazo opcional.
-// Os dados ficam no navegador (localStorage), na chave abaixo.
+// Os dados ficam no navegador (Supabase, com cópia neste navegador), na chave abaixo.
 
 (function () {
   const CHAVE = 'gestao-pessoal:tarefas:v1';
@@ -22,7 +22,7 @@
 
   function carregar() {
     try {
-      const lista = JSON.parse(localStorage.getItem(CHAVE));
+      const lista = JSON.parse(Armazem.getItem(CHAVE));
       return Array.isArray(lista) ? lista : [];
     } catch (erro) {
       return [];
@@ -30,7 +30,7 @@
   }
 
   function salvar(lista) {
-    localStorage.setItem(CHAVE, JSON.stringify(lista));
+    Armazem.setItem(CHAVE, JSON.stringify(lista));
   }
 
   function hojeISO() {
