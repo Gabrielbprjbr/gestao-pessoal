@@ -3,6 +3,8 @@
 
 (function () {
   // Ordem de carregamento dos módulos (depois que os dados estiverem prontos)
+  // Versão dos módulos: mudar este número força o navegador a baixar os arquivos novos
+  const VERSAO = '3';
   const MODULOS = ['financas', 'patrimonio', 'simulador', 'tarefas', 'habitos', 'metas', 'painel'];
 
   const tela = document.getElementById('entrar');
@@ -64,7 +66,7 @@
   function carregarModulos() {
     MODULOS.forEach((nome) => {
       const script = document.createElement('script');
-      script.src = 'js/' + nome + '.js';
+      script.src = 'js/' + nome + '.js?v=' + VERSAO;
       script.async = false;
       document.body.appendChild(script);
     });
