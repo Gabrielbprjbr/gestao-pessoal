@@ -21,6 +21,14 @@
     { nome: 'FGTS', tipo: 'previdencia' },
   ];
 
+  // Ativos acrescentados depois. Contas que já existiam ganham estes ativos uma única vez
+  // (a marca em "migracoes" evita que voltem depois de removidos).
+  const ATIVOS_NOVOS = [
+    { nome: 'Caixa de oportunidades', tipo: 'outro' },
+    { nome: 'Criptomoedas', tipo: 'outro' },
+  ];
+  const MIGRACAO_ATIVOS_NOVOS = 'ativos-oportunidades-cripto';
+
   const formatarReal = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const formatarVariacaoReal = new Intl.NumberFormat('pt-BR', {
     style: 'currency',
@@ -63,8 +71,9 @@
     // Primeira vez: cria os ativos da planilha de referência
     if (bruto === null) {
       const dados = {
-        ativos: ATIVOS_INICIAIS.map((a) => ({ id: novoId(), nome: a.nome, tipo: a.tipo })),
+        ativos: [...ATIVOS_INICIAIS, ...ATIVOS_NOVOS].map((a) => ({ id: novoId(), nome: a.nome, tipo: a.tipo })),
         saldos: {},
+        migracoes: [MIGRACAO_ATIVOS_NOVOS],
       };
       salvarDados(dados);
       return dados;
@@ -72,10 +81,21 @@
 
     try {
       const dados = JSON.parse(bruto) || {};
-      return {
-        ativos: Array.isArray(dados.ativos) ? dados.ativos : [],
-        saldos: dados.saldos || {},
-      };
+      const ativos = Array.isArray(dados.ativos) ? dados.ativos : [];
+      const migracoes = Array.isArray(dados.migracoes) ? dados.migracoes : [];
+      const resultado = { ativos: ativos, saldos: dados.saldos || {}, migracoes: migracoes };
+
+      if (!migracoes.includes(MIGRACAO_ATIVOS_NOVOS)) {
+        ATIVOS_NOVOS.forEach((a) => {
+          if (!ativos.some((x) => x.nome === a.nome)) {
+            ativos.push({ id: novoId(), nome: a.nome, tipo: a.tipo });
+          }
+        });
+        resultado.migracoes = [...migracoes, MIGRACAO_ATIVOS_NOVOS];
+        salvarDados(resultado);
+      }
+
+      return resultado;
     } catch (erro) {
       return { ativos: [], saldos: {} };
     }
