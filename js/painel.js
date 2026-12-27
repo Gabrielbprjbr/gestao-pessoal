@@ -4,6 +4,7 @@
 (function () {
   const CHAVES = {
     financas: 'gestao-pessoal:financas:v1',
+    financasRepetidos: 'gestao-pessoal:financas-repetidos:v1',
     patrimonio: 'gestao-pessoal:patrimonio:v1',
     simulador: 'gestao-pessoal:simulador:v1',
     tarefas: 'gestao-pessoal:tarefas:v1',
@@ -60,7 +61,12 @@
 
   // Finanças: sobra do mês atual (receitas menos despesas essenciais e não essenciais)
   function sobraDoMes() {
-    const lancamentos = ler(CHAVES.financas, {})[mesDeHoje()] || [];
+    const mes = mesDeHoje();
+    const pontuais = ler(CHAVES.financas, {})[mes] || [];
+    const repetidos = ler(CHAVES.financasRepetidos, []).filter(
+      (r) => r.desde <= mes && (!r.ate || r.ate >= mes)
+    );
+    const lancamentos = pontuais.concat(repetidos);
     const somar = (tipo) =>
       lancamentos.filter((l) => l.tipo === tipo).reduce((acumulado, l) => acumulado + centavos(l.valor), 0);
     const receitas = somar('receita');

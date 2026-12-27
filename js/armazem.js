@@ -6,6 +6,7 @@
   // Chaves usadas pelos módulos (mesmas do localStorage antigo)
   const CHAVES = [
     'gestao-pessoal:financas:v1',
+    'gestao-pessoal:financas-repetidos:v1',
     'gestao-pessoal:patrimonio:v1',
     'gestao-pessoal:simulador:v1',
     'gestao-pessoal:tarefas:v1',

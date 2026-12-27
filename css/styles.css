@@ -495,3 +495,13 @@ button {
   color: var(--cor-texto-suave);
   text-decoration: underline;
 }
+
+/* Marcador "Repetir todo mês" no formulário de Finanças */
+.marcador {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--cor-texto-suave);
+  white-space: nowrap;
+}
