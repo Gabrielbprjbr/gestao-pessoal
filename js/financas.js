@@ -74,6 +74,12 @@
     return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`;
   }
 
+  // Quantos dias tem o mês (ex.: "2027-02" -> 28)
+  function diasNoMes(mes) {
+    const [ano, mm] = mes.split('-').map(Number);
+    return new Date(ano, mm, 0).getDate();
+  }
+
   // "2026-12-05" -> "05/12"
   function formatarData(iso) {
     const [, mes, dia] = iso.split('-');
@@ -96,7 +102,7 @@
         descricao: r.descricao,
         valor: r.valor,
         repetido: true,
-        data: `${mes}-${String(r.dia || 1).padStart(2, '0')}`,
+        data: `${mes}-${String(Math.min(r.dia || 1, diasNoMes(mes))).padStart(2, '0')}`,
         efetivada: (r.efetivadas || []).includes(mes),
       }));
 
