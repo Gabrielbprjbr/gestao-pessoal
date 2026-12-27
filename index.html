@@ -15,9 +15,14 @@
         <label>E-mail
           <input type="email" id="entrar-email" autocomplete="email" placeholder="voce@exemplo.com">
         </label>
-        <button type="submit">Enviar link de acesso</button>
+        <label>Senha
+          <input type="password" id="entrar-senha" autocomplete="current-password">
+        </label>
+        <button type="submit">Entrar</button>
+        <button type="button" id="entrar-criar" class="secundario">Criar conta com essa senha</button>
+        <button type="button" id="entrar-esqueci" class="link">Esqueci a senha</button>
         <p id="entrar-erro" class="erro" hidden></p>
-        <p id="entrar-ok" class="dica" hidden>Link enviado. Abra o e-mail e clique no link para entrar.</p>
+        <p id="entrar-ok" class="dica" hidden></p>
       </form>
     </div>
   </div>

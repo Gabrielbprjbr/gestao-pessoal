@@ -480,3 +480,18 @@ button {
   font: inherit;
   cursor: pointer;
 }
+
+/* Botões secundários da tela de entrar */
+.entrar-caixa button.secundario {
+  margin-top: 8px;
+  background: transparent;
+  color: var(--cor-destaque);
+  border: 1px solid var(--cor-destaque);
+}
+
+.entrar-caixa button.link {
+  margin-top: 8px;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  text-decoration: underline;
+}
