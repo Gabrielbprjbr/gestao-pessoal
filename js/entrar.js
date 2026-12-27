@@ -4,7 +4,7 @@
 (function () {
   // Ordem de carregamento dos módulos (depois que os dados estiverem prontos)
   // Versão dos módulos: mudar este número força o navegador a baixar os arquivos novos
-  const VERSAO = '10';
+  const VERSAO = '11';
   const MODULOS = ['financas', 'patrimonio', 'simulador', 'tarefas', 'habitos', 'metas', 'painel'];
 
   const tela = document.getElementById('entrar');

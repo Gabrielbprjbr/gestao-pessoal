@@ -6,6 +6,7 @@
 (function () {
   const CHAVE_PREMISSAS = 'gestao-pessoal:simulador:v1';
   const CHAVE_PATRIMONIO = 'gestao-pessoal:patrimonio:v1';
+  const CHAVE_MARCO = 'gestao-pessoal:simulador-marco:v1';
   const MESES_MAXIMOS = 600; // 50 anos, limite da projeção
 
   // Valores da planilha: aporte de R$ 5.000, 1% ao mês e R$ 10.000 de renda passiva
@@ -23,6 +24,9 @@
 
   // Depois que o patrimônio é digitado, ele não é trocado pelo valor do módulo Patrimônio
   let patrimonioDigitado = false;
+
+  // Quando verdadeiro, o marco inicial é trocado pelos valores de hoje (botão "Recomeçar")
+  let recomecarMarco = false;
 
   function mesDeHoje() {
     const hoje = new Date();
@@ -95,6 +99,74 @@
 
   function salvarPremissas(premissas) {
     Armazem.setItem(CHAVE_PREMISSAS, JSON.stringify(premissas));
+  }
+
+  // Marco inicial: meta, patrimônio e data prevista guardados no primeiro uso (ou em "Recomeçar")
+  function lerMarco() {
+    try {
+      const marco = JSON.parse(Armazem.getItem(CHAVE_MARCO));
+      return marco && typeof marco === 'object' ? marco : null;
+    } catch (erro) {
+      return null;
+    }
+  }
+
+  function salvarMarco(marco) {
+    Armazem.setItem(CHAVE_MARCO, JSON.stringify(marco));
+  }
+
+  // Quantos meses vão de "a" até "b" (ambos "AAAA-MM"); negativo quando b é antes de a
+  function mesesEntre(a, b) {
+    const [anoA, mesA] = a.split('-').map(Number);
+    const [anoB, mesB] = b.split('-').map(Number);
+    return anoB * 12 + mesB - (anoA * 12 + mesA);
+  }
+
+  // Mostra a meta inicial, o quanto falta e se a previsão ficou mais perto ou mais longe
+  function mostrarMarco(marco, agora) {
+    const formatarPercentual = (valor) => `${valor.toFixed(1).replace('.', ',')}%`;
+
+    document.getElementById('sim-meta-inicial').textContent = formatarReal.format(marco.meta);
+    let detalheMeta = `Definida em ${nomeDoMes(marco.mes)}.`;
+    if (marco.meta !== agora.meta) detalheMeta += ` Hoje a meta é ${formatarReal.format(agora.meta)}.`;
+    document.getElementById('sim-meta-inicial-detalhe').textContent = detalheMeta;
+
+    const pct = agora.meta > 0 ? (agora.rendaAtual / agora.meta) * 100 : 0;
+    const faltam = Math.max(0, agora.meta - agora.rendaAtual);
+    const variacao = agora.patrimonio - marco.patrimonio;
+    const sinal = variacao >= 0 ? '+' : '-';
+    document.getElementById('sim-progresso').textContent = formatarPercentual(pct);
+    document.getElementById('sim-progresso-detalhe').textContent =
+      `Faltam ${formatarReal.format(faltam)} por mês. Patrimônio ${sinal}${formatarReal.format(Math.abs(variacao))} desde ${nomeDoMes(marco.mes)}.`;
+
+    const comparacao = document.getElementById('sim-comparacao');
+    const detalhe = document.getElementById('sim-comparacao-detalhe');
+    const inicio = marco.mesPrevisto;
+    const hoje = agora.mesPrevisto;
+    const textoPrevisao = (mes) => (mes ? nomeDoMes(mes) : 'sem previsão');
+    let texto = `No início: ${textoPrevisao(inicio)}. Agora: ${textoPrevisao(hoje)}.`;
+
+    if (!inicio && !hoje) {
+      comparacao.textContent = 'Sem previsão';
+    } else if (!inicio) {
+      comparacao.textContent = 'Agora tem previsão';
+    } else if (!hoje) {
+      comparacao.textContent = 'Mais longe';
+      texto += ' A meta saiu do prazo de 50 anos.';
+    } else {
+      const diferenca = mesesEntre(hoje, inicio); // positivo: a previsão antecipou
+      if (diferenca > 0) {
+        comparacao.textContent = 'Mais perto';
+        texto += ` A previsão antecipou ${formatarPrazo(diferenca)}.`;
+      } else if (diferenca < 0) {
+        comparacao.textContent = 'Mais longe';
+        texto += ` A previsão atrasou ${formatarPrazo(-diferenca)}.`;
+      } else {
+        comparacao.textContent = 'Igual';
+        texto += ' Mesma previsão de quando você começou.';
+      }
+    }
+    detalhe.textContent = texto;
   }
 
   // Patrimônio inicial: o do módulo Patrimônio, a menos que tenha sido digitado outro valor
@@ -198,6 +270,16 @@
       prazo.textContent = `em ${formatarPrazo(projecao.mesesAteMeta)}`;
     }
 
+    // Marco inicial e comparação com hoje
+    const mesPrevisto = projecao.mesesAteMeta === null ? null : somarMeses(mesAtual, projecao.mesesAteMeta);
+    let marco = lerMarco();
+    if (!marco || recomecarMarco) {
+      marco = { mes: mesAtual, meta, patrimonio, mesPrevisto };
+      salvarMarco(marco);
+      recomecarMarco = false;
+    }
+    mostrarMarco(marco, { patrimonio, meta, rendaAtual: projecao.rendaAtual, mesPrevisto });
+
     // Tabela da projeção
     const linhas = projecao.linhas.map((l) => {
       const linha = document.createElement('tr');
@@ -227,6 +309,11 @@
       preencherPatrimonio();
       atualizar();
     }
+  });
+
+  document.getElementById('sim-recomecar').addEventListener('click', () => {
+    recomecarMarco = true;
+    atualizar();
   });
 
   carregarPremissas();

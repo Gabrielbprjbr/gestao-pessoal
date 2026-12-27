@@ -9,6 +9,7 @@
     'gestao-pessoal:financas-repetidos:v1',
     'gestao-pessoal:patrimonio:v1',
     'gestao-pessoal:simulador:v1',
+    'gestao-pessoal:simulador-marco:v1',
     'gestao-pessoal:tarefas:v1',
     'gestao-pessoal:habitos:v1',
     'gestao-pessoal:metas:v1',
