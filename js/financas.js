@@ -13,6 +13,7 @@
     receita: 'Receita',
     essencial: 'Despesa essencial',
     'nao-essencial': 'Despesa não essencial',
+    investimento: 'Investimento',
   };
 
   const formatarReal = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -155,11 +156,13 @@
     const receitas = somarTipo(lancamentos, 'receita');
     const essenciais = somarTipo(lancamentos, 'essencial');
     const naoEssenciais = somarTipo(lancamentos, 'nao-essencial');
-    const sobra = Math.round((receitas - essenciais - naoEssenciais) * 100) / 100;
+    const investimentos = somarTipo(lancamentos, 'investimento');
+    const sobra = Math.round((receitas - essenciais - naoEssenciais - investimentos) * 100) / 100;
 
     document.getElementById('fin-receitas').textContent = formatarReal.format(receitas);
     document.getElementById('fin-essenciais').textContent = formatarReal.format(essenciais);
     document.getElementById('fin-nao-essenciais').textContent = formatarReal.format(naoEssenciais);
+    document.getElementById('fin-investimentos').textContent = formatarReal.format(investimentos);
     document.getElementById('fin-sobra').textContent = formatarReal.format(sobra);
 
     const textoPercentual = document.getElementById('fin-percentual');

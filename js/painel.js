@@ -59,7 +59,7 @@
     if (classe !== undefined) elemento.className = classe;
   }
 
-  // Finanças: sobra do mês atual (receitas menos despesas essenciais e não essenciais)
+  // Finanças: sobra do mês atual (receitas menos despesas essenciais, não essenciais e investimentos)
   function sobraDoMes() {
     const mes = mesDeHoje();
     const pontuais = ler(CHAVES.financas, {})[mes] || [];
@@ -70,7 +70,7 @@
     const somar = (tipo) =>
       lancamentos.filter((l) => l.tipo === tipo).reduce((acumulado, l) => acumulado + centavos(l.valor), 0);
     const receitas = somar('receita');
-    const despesas = somar('essencial') + somar('nao-essencial');
+    const despesas = somar('essencial') + somar('nao-essencial') + somar('investimento');
     return { receitas: receitas / 100, sobra: (receitas - despesas) / 100 };
   }
 
