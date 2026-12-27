@@ -199,14 +199,13 @@
 
     const celulaSaldo = document.createElement('td');
     const campo = document.createElement('input');
-    campo.type = 'number';
-    campo.step = '0.01';
-    campo.min = '0';
+    campo.type = 'text';
+    campo.inputMode = 'decimal';
     campo.placeholder = '0,00';
     campo.className = 'campo-saldo';
     campo.dataset.id = ativo.id;
     campo.setAttribute('aria-label', `Saldo de ${ativo.nome}`);
-    if (valorAtual !== undefined) campo.value = valorAtual;
+    if (valorAtual !== undefined) campo.value = Formato.paraCampo(valorAtual);
     celulaSaldo.appendChild(campo);
 
     const celulaAcao = document.createElement('td');
@@ -303,9 +302,9 @@
     if (texto === '') {
       delete dados.saldos[mes][campo.dataset.id];
     } else {
-      const valor = Number(texto);
+      const valor = Formato.lerCampo(texto);
       if (!(valor >= 0)) {
-        mostrarErro('O saldo não pode ser negativo.');
+        mostrarErro(Number.isNaN(valor) ? 'Digite um valor válido, como 1.234,56.' : 'O saldo não pode ser negativo.');
         atualizarTela();
         return;
       }

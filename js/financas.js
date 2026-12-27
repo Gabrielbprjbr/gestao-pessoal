@@ -117,13 +117,13 @@
     evento.preventDefault();
 
     const descricao = campoDescricao.value.trim();
-    const valor = Number(campoValor.value);
+    const valor = Formato.lerCampo(campoValor.value);
 
     if (!descricao) {
       mostrarErro('Escreva uma descrição para o lançamento.');
       return;
     }
-    if (campoValor.value === '' || !(valor > 0)) {
+    if (valor === null || !(valor > 0)) {
       mostrarErro('Informe um valor maior que zero.');
       return;
     }

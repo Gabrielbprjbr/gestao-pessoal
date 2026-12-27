@@ -88,9 +88,9 @@
     } catch (erro) {
       salvo = {};
     }
-    campoAporte.value = typeof salvo.aporte === 'number' ? salvo.aporte : PADROES.aporte;
+    campoAporte.value = Formato.paraCampo(typeof salvo.aporte === 'number' ? salvo.aporte : PADROES.aporte);
     campoTaxa.value = typeof salvo.taxaPercentual === 'number' ? salvo.taxaPercentual : PADROES.taxaPercentual;
-    campoMeta.value = typeof salvo.meta === 'number' ? salvo.meta : PADROES.meta;
+    campoMeta.value = Formato.paraCampo(typeof salvo.meta === 'number' ? salvo.meta : PADROES.meta);
   }
 
   function salvarPremissas(premissas) {
@@ -105,7 +105,7 @@
     }
 
     const ultimo = ultimoPatrimonio();
-    campoPatrimonio.value = ultimo.valor;
+    campoPatrimonio.value = Formato.paraCampo(ultimo.valor);
     textoOrigem.textContent = ultimo.mes
       ? `Vindo do módulo Patrimônio (último mês com saldos: ${nomeDoMes(ultimo.mes)}). Se quiser, digite outro valor.`
       : 'O módulo Patrimônio ainda não tem saldos. Digite o patrimônio atual, se quiser.';
@@ -113,12 +113,17 @@
 
   // Lê os campos. Patrimônio e aporte vazios valem zero; rendimento e renda desejada são obrigatórios
   function lerCampos() {
+    // Valores em reais (formato brasileiro) e percentual (número simples)
+    const lerValor = (campo, vazio) => {
+      const valor = Formato.lerCampo(campo.value);
+      return valor === null ? vazio : valor;
+    };
     const lerNumero = (campo, vazio) => (campo.value.trim() === '' ? vazio : Number(campo.value));
 
-    const patrimonio = lerNumero(campoPatrimonio, 0);
-    const aporte = lerNumero(campoAporte, 0);
+    const patrimonio = lerValor(campoPatrimonio, 0);
+    const aporte = lerValor(campoAporte, 0);
     const taxaPercentual = lerNumero(campoTaxa, NaN);
-    const meta = lerNumero(campoMeta, NaN);
+    const meta = lerValor(campoMeta, NaN);
 
     if (!(patrimonio >= 0)) return { erro: 'O patrimônio não pode ser negativo.' };
     if (!(aporte >= 0)) return { erro: 'O aporte não pode ser negativo.' };
