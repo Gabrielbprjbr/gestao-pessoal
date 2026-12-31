@@ -29,7 +29,7 @@
     { idade: 35, categoria: 'cursos', texto: 'Green Belt' },
     { idade: 35, categoria: 'cursos', texto: 'Black Belt' },
     { idade: 35, categoria: 'cursos', texto: 'Master Black Belt' },
-    { idade: 40, categoria: 'ter', texto: '10 mil de renda passiva por mês' },
+    { idade: 40, categoria: 'ter', texto: '10k de renda passiva' },
     { idade: 40, categoria: 'ter', texto: 'Apartamento quitado' },
     { idade: 40, categoria: 'ter', texto: 'Uma cafeteria, loja de celular ou de tênis' },
     { idade: 40, categoria: 'ter', texto: '2 milhões na conta' },
@@ -40,7 +40,7 @@
     { idade: 40, categoria: 'poder', texto: '10% de gordura corporal' },
     { idade: 40, categoria: 'poder', texto: 'Meditação por 1 hora' },
     { idade: 40, categoria: 'poder', texto: '100 kg' },
-    { idade: 40, categoria: 'poder', texto: 'Ser maratonista' },
+    { idade: 40, categoria: 'poder', texto: 'Maratonista' },
     { idade: 40, categoria: 'livros', texto: '12 livros por ano' },
   ];
 
@@ -53,6 +53,12 @@
 
   // Id da meta que espera o segundo clique para ser removida
   let aguardandoRemocao = null;
+
+  // Textos antigos que já estão salvos e passam a usar o texto da planilha
+  const AJUSTES_DE_TEXTO = {
+    '10 mil de renda passiva por mês': '10k de renda passiva',
+    'Ser maratonista': 'Maratonista',
+  };
 
   // Formato guardado: { itens: [ { id, idade, categoria, texto, feita } ] }
   function novoId() {
@@ -75,7 +81,19 @@
 
     try {
       const dados = JSON.parse(bruto) || {};
-      return { itens: Array.isArray(dados.itens) ? dados.itens : [] };
+      const itens = Array.isArray(dados.itens) ? dados.itens : [];
+
+      // Troca os textos antigos pelos da planilha, uma única vez
+      let mudou = false;
+      itens.forEach((item) => {
+        if (AJUSTES_DE_TEXTO[item.texto]) {
+          item.texto = AJUSTES_DE_TEXTO[item.texto];
+          mudou = true;
+        }
+      });
+      if (mudou) salvar({ itens });
+
+      return { itens };
     } catch (erro) {
       return { itens: [] };
     }
