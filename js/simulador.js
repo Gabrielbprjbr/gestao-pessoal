@@ -7,6 +7,8 @@
   const CHAVE_PREMISSAS = 'gestao-pessoal:simulador:v1';
   const CHAVE_PATRIMONIO = 'gestao-pessoal:patrimonio:v1';
   const CHAVE_MARCO = 'gestao-pessoal:simulador-marco:v1';
+  const CHAVE_FINANCAS = 'gestao-pessoal:financas:v1';
+  const CHAVE_FINANCAS_REPETIDOS = 'gestao-pessoal:financas-repetidos:v1';
   const MESES_MAXIMOS = 600; // 50 anos, limite da projeção
 
   // Valores da planilha: aporte de R$ 5.000, 1% ao mês e R$ 10.000 de renda passiva
@@ -18,6 +20,8 @@
   const campoAporte = document.getElementById('sim-aporte');
   const campoTaxa = document.getElementById('sim-taxa');
   const campoMeta = document.getElementById('sim-meta');
+  const campoUsarFinancas = document.getElementById('sim-usar-financas');
+  const textoUsarFinancas = document.getElementById('sim-usar-financas-texto');
   const mensagemErro = document.getElementById('sim-erro');
   const textoOrigem = document.getElementById('sim-origem');
   const corpoTabela = document.getElementById('sim-corpo');
@@ -54,6 +58,43 @@
     if (anos) partes.push(anos === 1 ? '1 ano' : `${anos} anos`);
     if (resto) partes.push(resto === 1 ? '1 mês' : `${resto} meses`);
     return partes.join(' e ');
+  }
+
+  // Mês que o Painel planeja: o mês seguinte ao atual, no formato "AAAA-MM"
+  function mesSeguinteDeHoje() {
+    return somarMeses(mesDeHoje(), 1);
+  }
+
+  // "Investido no mês" de Finanças: pontuais do mês e repetidos vigentes, em reais
+  function investidoDoMes(mes) {
+    const ler = (chave, padrao) => {
+      try {
+        const valor = JSON.parse(Armazem.getItem(chave));
+        return valor === null || valor === undefined ? padrao : valor;
+      } catch (erro) {
+        return padrao;
+      }
+    };
+    const pontuais = ler(CHAVE_FINANCAS, {})[mes] || [];
+    const repetidos = ler(CHAVE_FINANCAS_REPETIDOS, []).filter(
+      (r) => r.desde <= mes && (!r.ate || r.ate >= mes)
+    );
+    const centavos = pontuais
+      .concat(repetidos)
+      .filter((l) => l.tipo === 'investimento')
+      .reduce((soma, l) => soma + Math.round(l.valor * 100), 0);
+    return centavos / 100;
+  }
+
+  // Com a caixa marcada, o aporte vem de Finanças e fica travado. Desmarcada, vale o que foi digitado.
+  function sincronizarAporte() {
+    const mes = mesSeguinteDeHoje();
+    const usar = campoUsarFinancas.checked;
+    campoAporte.readOnly = usar;
+    textoUsarFinancas.textContent = `Usar o investido de ${nomeDoMes(mes)} (Finanças): ${formatarReal.format(
+      investidoDoMes(mes)
+    )}`;
+    if (usar) campoAporte.value = Formato.paraCampo(investidoDoMes(mes));
   }
 
   function criarCelula(texto) {
@@ -95,6 +136,7 @@
     campoAporte.value = Formato.paraCampo(typeof salvo.aporte === 'number' ? salvo.aporte : PADROES.aporte);
     campoTaxa.value = typeof salvo.taxaPercentual === 'number' ? salvo.taxaPercentual : PADROES.taxaPercentual;
     campoMeta.value = Formato.paraCampo(typeof salvo.meta === 'number' ? salvo.meta : PADROES.meta);
+    campoUsarFinancas.checked = salvo.usarFinancas === true;
   }
 
   function salvarPremissas(premissas) {
@@ -237,6 +279,7 @@
   }
 
   function atualizar() {
+    sincronizarAporte();
     const lido = lerCampos();
     if (lido.erro) {
       mensagemErro.textContent = lido.erro;
@@ -247,7 +290,7 @@
     mensagemErro.hidden = true;
 
     const { patrimonio, aporte, taxaPercentual, meta } = lido.valores;
-    salvarPremissas({ aporte, taxaPercentual, meta });
+    salvarPremissas({ aporte, taxaPercentual, meta, usarFinancas: campoUsarFinancas.checked });
 
     const mesAtual = mesDeHoje();
     const projecao = projetar({ patrimonio, aporte, taxa: taxaPercentual / 100, meta }, mesAtual);
@@ -296,6 +339,7 @@
   }
 
   [campoAporte, campoTaxa, campoMeta].forEach((campo) => campo.addEventListener('input', atualizar));
+  campoUsarFinancas.addEventListener('change', atualizar);
 
   campoPatrimonio.addEventListener('input', () => {
     patrimonioDigitado = true;
